@@ -1,0 +1,7 @@
+Django>=5.2
+djangorestframework>=3.17
+PyJWT>=2.12
+bcrypt>=5.0
+dj-database-url>=3.1
+psycopg2-binary>=2.9
+python-dotenv>=1.0
