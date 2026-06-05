@@ -1,9 +1,12 @@
+from datetime import UTC, datetime
+
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.security.models import TokenBlacklist
 from apps.security.services import generate_jwt_token
 from apps.users.serializers import (
     LoginSerializer,
@@ -85,6 +88,25 @@ class DeleteAccountView(APIView):
             {"detail": "Account deactivated successfully."},
             status=status.HTTP_200_OK,
         )
+
+
+class LogoutView(APIView):
+    def post(self, request: Request) -> Response:
+        payload = getattr(request, "auth", None)
+        if payload and isinstance(payload, dict):
+            jti = payload.get("jti")
+            exp = payload.get("exp")
+            if jti and exp:
+                raw_token = request.META.get("HTTP_AUTHORIZATION", "").removeprefix("Bearer ")
+                TokenBlacklist.objects.get_or_create(
+                    jti=jti,
+                    defaults={
+                        "token": raw_token,
+                        "expires_at": datetime.fromtimestamp(exp, tz=UTC),
+                    },
+                )
+
+        return Response({"detail": "Successfully logged out."}, status=status.HTTP_200_OK)
 
 
 class LoginView(APIView):

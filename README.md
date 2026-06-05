@@ -4,12 +4,18 @@
 
 ## Особенности реализации
 
-- **Ручная генерация JWT** через PyJWT (без simplejwt)
-- **Кастомная аутентификация** через `CustomJWTAuthentication` с проверкой `is_active`
+- **Ручная генерация JWT** через PyJWT (без simplejwt) с `jti` (уникальный ID токена)
+- **Кастомная аутентификация** через `CustomJWTAuthentication` с проверкой `is_active` и blacklist
 - **Кастомная авторизация** через `RBACPermission` с матрицей прав доступа (роль × бизнес-элемент)
+- **Logout с blacklist токенов** — токен добавляется в `TokenBlacklist`, повторное использование блокируется
 - **Мягкое удаление пользователей** (`is_active=False`)
 - **API для управления правилами доступа** (только для admin)
 - **Mock-Views** для демонстрации работы системы прав (200/401/403)
+- **Docker** — `docker compose up` для локального запуска с PostgreSQL
+- **Тесты** — 42 pytest-теста (регистрация, логин, logout, профиль, RBAC, object permissions, blacklist)
+- **Swagger/OpenAPI** — автоматическая документация по `/api/docs/`
+- **CI** — GitHub Actions (ruff lint + pytest)
+- **CORS** — настроен `django-cors-headers`
 
 ## Технологический стек
 
@@ -19,7 +25,11 @@
 | Database | PostgreSQL (или SQLite для разработки) |
 | JWT | PyJWT (ручная работа с токенами) |
 | Хеширование | bcrypt |
-| Инфраструктура | Docker + Docker Compose (опционально) |
+| Тестирование | pytest + pytest-django + factory_boy |
+| Документация | drf-spectacular (Swagger) |
+| Инфраструктура | Docker + Docker Compose |
+| CI | GitHub Actions (ruff + pytest) |
+| CORS | django-cors-headers |
 
 ## Схема базы данных
 
@@ -81,31 +91,54 @@ project/
 
 ## Инструкция по запуску
 
+### Вариант 1: Docker (рекомендуется)
+
 ```bash
 # 1. Клонирование репозитория
 git clone https://github.com/lazmaksim2019-ops/TEST_PYTHON.git
 cd TEST_PYTHON
 
-# 2. Создание виртуального окружения
+# 2. Настройка .env (скопировать из шаблона)
+cp .env.example .env
+
+# 3. Запуск через Docker Compose
+docker compose up --build
+```
+
+### Вариант 2: Локальный запуск
+
+```bash
+# 1. Создание виртуального окружения
 python -m venv venv
 source venv/bin/activate  # Linux/macOS
 venv\Scripts\activate     # Windows
 
-# 3. Установка зависимостей
+# 2. Установка зависимостей
 pip install -r requirements.txt
 
-# 4. Настройка .env (скопировать из шаблона)
+# 3. Настройка .env (скопировать из шаблона)
 cp .env.example .env
-# Отредактировать .env при необходимости
 
-# 5. Применение миграций
+# 4. Применение миграций
 python manage.py migrate
 
-# 6. Заполнение тестовыми данными
+# 5. Заполнение тестовыми данными
 python manage.py seed_data
 
-# 7. Запуск сервера
+# 6. Запуск сервера
 python manage.py runserver
+```
+
+### Запуск тестов
+
+```bash
+pytest -v --no-header --tb=short
+```
+
+### Проверка стиля кода (ruff)
+
+```bash
+ruff check .
 ```
 
 ## Тестовые учетные записи
@@ -248,18 +281,21 @@ curl http://localhost:8000/api/admin/rules/
 |-------|-----|----------|--------|
 | POST | `/api/auth/register/` | Регистрация | AllowAny |
 | POST | `/api/auth/login/` | Логин | AllowAny |
+| POST | `/api/auth/logout/` | Выход (blacklist токена) | Authenticated |
 | GET | `/api/me/` | Профиль | Authenticated |
 | PUT/PATCH | `/api/me/` | Обновление профиля | Authenticated |
 | POST | `/api/me/delete/` | Мягкое удаление | Authenticated |
 | GET | `/api/orders/` | Список заказов (mock) | RBAC |
 | POST | `/api/orders/` | Создание заказа (mock) | RBAC |
-| DELETE | `/api/orders/<id>/` | Удаление заказа (mock) | RBAC + Object |
+| DELETE | `/api/orders/<pk>/` | Удаление заказа (mock) | RBAC + Object |
 | GET | `/api/products/` | Список товаров (mock) | RBAC |
 | GET | `/api/admin/rules/` | Список правил | Admin |
 | POST | `/api/admin/rules/` | Создание правила | Admin |
 | GET | `/api/admin/rules/<id>/` | Детали правила | Admin |
 | PUT/PATCH | `/api/admin/rules/<id>/` | Обновление правила | Admin |
 | DELETE | `/api/admin/rules/<id>/` | Удаление правила | Admin |
+| GET | `/api/schema/` | OpenAPI schema (JSON) | AllowAny |
+| GET | `/api/docs/` | Swagger UI документация | AllowAny |
 
 ## Контакты
 

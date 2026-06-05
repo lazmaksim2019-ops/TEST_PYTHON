@@ -6,7 +6,6 @@ from rest_framework.views import APIView
 from apps.security.authentication import CustomJWTAuthentication
 from apps.security.permissions import RBACPermission
 
-
 FAKE_ORDERS = [
     {"id": 1, "name": "Заказ 1", "owner_id": 1},
     {"id": 2, "name": "Заказ 2", "owner_id": 2},
@@ -29,8 +28,8 @@ class OrderListView(APIView):
     def post(self, request: Request) -> Response:
         return Response({"detail": "Order created"}, status=status.HTTP_201_CREATED)
 
-    def delete(self, request: Request, id: int) -> Response:
-        obj = self._get_order(id)
+    def delete(self, request: Request, pk: int) -> Response:
+        obj = self._get_order(pk)
         if obj is None:
             return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
         self.check_object_permissions(request, obj)

@@ -1,8 +1,6 @@
 from rest_framework.permissions import BasePermission
-from rest_framework.exceptions import PermissionDenied
 
 from apps.rbac.models import AccessRules, BusinessElement
-
 
 METHOD_TO_ACTION = {
     "GET": "read",

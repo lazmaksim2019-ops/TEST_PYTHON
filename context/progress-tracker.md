@@ -1,21 +1,31 @@
 # Трекер прогресса разработки
 
 ## Текущая фаза
-Инициализация Django-проекта и проектирование БД.
+Полировка проекта до production-ready уровня (финальный шлифовка для трудоустройства).
 
-## Выполнено
+## Выполнено (базовый функционал)
 - [x] Созданы и вычищены 5 файлов контекста для ИИ-агента.
+- [x] **Шаг 0**: Создание файла `.env.example` и базовая настройка `settings.py`.
+- [x] **Шаг 1**: Создание кастомных моделей `CustomUser`, `Role`, `BusinessElement`, `AccessRules`. Миграции.
+- [x] **Шаг 2**: Seed-команда для заполнения БД тестовыми данными.
+- [x] **Шаг 3**: Регистрация, Логин (JWT через PyJWT + bcrypt).
+- [x] **Шаг 4**: `CustomJWTAuthentication` (проверка is_active) и `RBACPermission`.
+- [x] **Шаг 5**: Профиль (обновление) и мягкое удаление пользователя.
+- [x] **Шаг 6**: Mock-Views (`/api/orders/`, `/api/products/`) с RBAC.
+- [x] **Шаг 7**: API управления правилами доступа (только admin).
+- [x] **Шаг 8**: README со схемой БД (Mermaid) и curl-примерами.
 
-## Следующие шаги (Next Up)
-- [x] **Шаг 0**: Создание файла `.env.example` и базовая настройка `settings.py` (отключение стандартного auth, конфигурация приложений).
-- [x] **Шаг 1**: Создание кастомных моделей `CustomUser`, `Role`, `BusinessElement`, `AccessRules` через Django ORM. Выполнение миграций.
-- [x] **Шаг 2**: Написание Seed-команды (Django management command) для заполнения БД тестовыми ролями, элементами и правилами.
-- [x] **Шаг 3**: Реализация сериализаторов и вьюшек для Регистрации и Логина (ручная генерация JWT через PyJWT + bcrypt).
-- [x] **Шаг 4**: Написание кастомного `CustomJWTAuthentication` (с жесткой проверкой флага `is_active`) и `RBACPermission`.
-- [x] **Шаг 5**: Реализация эндпоинтов профиля (обновление данных) и мягкого удаления пользователя (`is_active=False`).
-- [x] **Шаг 6**: Создание Mock-Views (например, `/api/orders/`, `/api/products/`) и применение к ним кастомных разрешений.
-- [x] **Шаг 7**: Создание API для управления правилами доступа (доступно только для роли 'admin').
-- [x] **Шаг 8**: Генерация финального `README.md` со схемой БД (Mermaid) и готовыми `curl`-скриптами для проверки сценариев 200/401/403.
+## Доработки для production-ready (текущая итерация)
+- [x] **Шаг 9**: BUGFIX — path parameter `id` -> `pk` в OrderListView и urls.py.
+- [x] **Шаг 10**: TokenBlacklist модель + миграция + LogoutView.
+- [x] **Шаг 11**: Docker: Dockerfile + docker-compose.yml + entrypoint.
+- [x] **Шаг 12**: pytest-тесты (conftest, factories, auth, rbac, profile, security) — 42/42 pass.
+- [x] **Шаг 13**: Swagger/OpenAPI (drf-spectacular) — `/api/docs/`.
+- [x] **Шаг 14**: CORS (django-cors-headers).
+- [x] **Шаг 15**: CI (GitHub Actions: ruff + pytest).
+- [x] **Шаг 16**: pre-commit (ruff).
+- [x] **Шаг 17**: Финальный README (все новые endpoint'ы, Docker, тесты).
+- [x] **Шаг 18**: Финальная проверка: ruff clean, pytest 42/42, runserver smoke-test (200/401/403).
 
 ## Открытые вопросы (Open Questions)
-- Нет. Архитектура утверждена.
+- Нет. План утверждён.

@@ -1,6 +1,7 @@
 from rest_framework.authentication import BaseAuthentication, get_authorization_header
 from rest_framework.exceptions import AuthenticationFailed
 
+from apps.security.models import TokenBlacklist
 from apps.security.services import decode_jwt_token
 from apps.users.models import CustomUser
 
@@ -23,9 +24,13 @@ class CustomJWTAuthentication(BaseAuthentication):
         token = auth_header[1].decode("utf-8")
         payload = decode_jwt_token(token)
         user_id = payload.get("user_id")
+        jti = payload.get("jti")
 
         if user_id is None:
             raise AuthenticationFailed("Invalid token payload.")
+
+        if jti and TokenBlacklist.objects.filter(jti=jti).exists():
+            raise AuthenticationFailed("Token has been revoked.")
 
         try:
             user = CustomUser.objects.get(id=user_id)

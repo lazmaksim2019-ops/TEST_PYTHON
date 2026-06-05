@@ -1,4 +1,5 @@
-from datetime import datetime, timedelta, timezone
+import uuid
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from django.conf import settings
@@ -6,10 +7,12 @@ from rest_framework.exceptions import AuthenticationFailed
 
 
 def generate_jwt_token(user_id: int, role_id: int | None) -> str:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
+    jti = str(uuid.uuid4())
     payload = {
         "user_id": user_id,
         "role_id": role_id,
+        "jti": jti,
         "exp": now + timedelta(seconds=settings.ACCESS_TOKEN_LIFETIME_SECONDS),
         "iat": now,
     }
